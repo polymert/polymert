@@ -13,6 +13,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Check token
+        env:
+          T: ${{ secrets.METRICS_TOKEN }}
+        run: |
+          if [ -z "$T" ]; then echo "Secret is EMPTY"; exit 1; fi
+          echo "Length: ${#T}"
+          curl -s -o /dev/null -w "HTTP %{http_code}\n" \
+            -H "Authorization: Bearer $T" https://api.github.com/user
+            
       - name: Generate GitHub Metrics
         uses: lowlighter/metrics@latest
 
